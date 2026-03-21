@@ -1,36 +1,36 @@
 /// <reference types="tmi.js" />
-import { Client } from 'tmi.js';
+import tmi from 'tmi.js';
 import dotenv from 'dotenv';
 import Hypixel from 'hypixel-api-reborn';
 import MojangAPI from 'mojang-api';
 
 dotenv.config();
 
-const { BOT_USERNAME, TWITCH_TOKEN, TWITCH_CHANNEL, HYPIXEL_TOKEN } = process.env;
+const normalizedUsername = (process.env.BOT_USERNAME || '').trim().toLowerCase();
+const normalizedChannel = (process.env.TWITCH_CHANNEL || '').trim().toLowerCase();
+const twitchToken = (process.env.TWITCH_TOKEN || '').trim();
+const normalizedToken = twitchToken.startsWith('oauth:') ? twitchToken : `oauth:${twitchToken}`;
+const hypixelToken = (process.env.HYPIXEL_TOKEN || '').trim();
 
 // Hypixel API
-const hypixel = new Hypixel.Client(HYPIXEL_TOKEN);
-
-// Mojang API
-// MojangAPI is imported above.
-
+const hypixel = new Hypixel.Client(hypixelToken);
 
 //twitch
-const options ={
-    options: { debug: true },
-	connection: {
-		reconnect: true,
-		secure: true
-	},
-	identity: {
-		username: BOT_USERNAME,
-		password: TWITCH_TOKEN
-	},
-	channels: [ TWITCH_CHANNEL ]
-}
+const options = {
+  options: { debug: true },
+  connection: {
+    reconnect: true,
+    secure: true
+  },
+  identity: {
+    username: normalizedUsername,
+    password: normalizedToken
+  },
+  channels: [normalizedChannel]
+};
 
 /** @type {import('tmi.js').Client} */
-const client = new Client(options);
+const client = new tmi.Client(options);
 
 
 // Register our event handlers (defined below)
@@ -38,7 +38,9 @@ client.on('message', onMessageHandler);
 client.on('connected', onConnectedHandler);
 
 // Connect to Twitch once and surface auth/network errors.
-client.connect().catch(console.error);
+client.connect().catch((error) => {
+  console.error('* Twitch connection/auth failed:', error);
+});
 
 // Called every time a message comes in
 function onMessageHandler (target, context, msg, self) {

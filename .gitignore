@@ -12,6 +12,9 @@ notes.txt
 .idea/
 *.iml
 
+# Local utility scripts
+scripts/
+
 # Logs
 npm-debug.log*
 yarn-debug.log*
